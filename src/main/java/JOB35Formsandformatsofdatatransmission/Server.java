@@ -10,6 +10,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
+import java.util.concurrent.TimeUnit;
 
 public class Server {
     private final int port;
@@ -47,7 +48,7 @@ public class Server {
         if (threadPool != null) {
             threadPool.shutdown();
             try {
-                if (!threadPool.awaitTermination(60, java.util.concurrent.TimeUnit.SECONDS)) {
+                if (!threadPool.awaitTermination(60, TimeUnit.SECONDS)) {
                     threadPool.shutdownNow();
                 }
             } catch (InterruptedException e) {
@@ -72,7 +73,9 @@ public class Server {
                 return;
             }
 
-            final var path = request.getPath();
+
+            String path = "";
+            final var filePath = Path.of(".", "public", path);
             if (!validPaths.contains(path)) {
                 sendErrorResponse(out, 404, "Not Found");
                 return;
