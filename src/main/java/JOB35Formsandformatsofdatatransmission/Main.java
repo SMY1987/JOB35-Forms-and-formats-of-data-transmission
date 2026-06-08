@@ -11,6 +11,7 @@ public class Main {
                 System.err.println("Неверный номер порта. Используется порт по умолчанию: " + port);
             }
         }
+
         Server server = new Server(port);
         server.start();
     }

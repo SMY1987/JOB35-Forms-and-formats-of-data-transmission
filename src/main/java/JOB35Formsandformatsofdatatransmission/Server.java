@@ -1,8 +1,12 @@
 package JOB35Formsandformatsofdatatransmission;
 
-import java.io.*;
+import java.io.BufferedOutputStream;
+import java.io.BufferedReader;
+import java.io.IOException;
+import java.io.InputStreamReader;
 import java.net.ServerSocket;
 import java.net.Socket;
+import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.time.LocalDateTime;
@@ -10,7 +14,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
-import java.util.concurrent.TimeUnit;
 
 public class Server {
     private final int port;
@@ -48,7 +51,7 @@ public class Server {
         if (threadPool != null) {
             threadPool.shutdown();
             try {
-                if (!threadPool.awaitTermination(60, TimeUnit.SECONDS)) {
+                if (!threadPool.awaitTermination(60, java.util.concurrent.TimeUnit.SECONDS)) {
                     threadPool.shutdownNow();
                 }
             } catch (InterruptedException e) {
@@ -73,9 +76,7 @@ public class Server {
                 return;
             }
 
-
-            String path = "";
-            final var filePath = Path.of(".", "public", path);
+            final var path = request.getPath();
             if (!validPaths.contains(path)) {
                 sendErrorResponse(out, 404, "Not Found");
                 return;
@@ -120,20 +121,21 @@ public class Server {
                         "Content-Length: " + content.length + "\r\n" +
                         "Connection: close\r\n" +
                         "\r\n"
-        ).getBytes());
+        ).getBytes(StandardCharsets.UTF_8));
         out.write(content);
         out.flush();
     }
 
     private void handleStaticFile(BufferedOutputStream out, Path filePath, String mimeType) throws IOException {
         final var length = Files.size(filePath);
-        out.write((
-                "HTTP/1.1 200 OK\r\n" +
-                        "Content-Type: " + mimeType + "\r\n" +
-                        "Content-Length: " + length + "\r\n" +
-                        "Connection: close\r\n" +
-                        "\r\n"
-        ).getBytes());
+
+        final var responseHeaders = "HTTP/1.1 200 OK\r\n" +
+                "Content-Type: " + mimeType + "\r\n" +
+                "Content-Length: " + length + "\r\n" +
+                "Connection: close\r\n" +
+                "\r\n";
+
+        out.write(responseHeaders.getBytes(java.nio.charset.StandardCharsets.UTF_8));
         Files.copy(filePath, out);
         out.flush();
     }

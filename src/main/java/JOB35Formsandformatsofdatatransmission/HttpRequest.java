@@ -2,6 +2,7 @@ package JOB35Formsandformatsofdatatransmission;
 
 import org.apache.http.NameValuePair;
 import org.apache.http.client.utils.URLEncodedUtils;
+
 import java.nio.charset.StandardCharsets;
 import java.util.List;
 import java.util.Map;
@@ -44,19 +45,15 @@ public class HttpRequest {
                 ));
     }
 
+    public String getMethod() {
+        return method;
+    }
+
     public String getPath() {
         return path;
     }
 
-    public String getQueryParam(String name) {
-        return queryParams.get(name);
-    }
-
     public Map<String, String> getQueryParams() {
         return Map.copyOf(queryParams);
-    }
-
-    public String getMethod() {
-        return method;
     }
 }
